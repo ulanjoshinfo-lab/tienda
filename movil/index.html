@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<title>ULÁN JOSH 2.0</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an app, not a page — full-bleed feeds with text floating free over the image (FOR YOU) and an edge-to-edge white grid of garment renders (PUBLIC) */
+:root{
+  --ink:#0A0908; --ivory:#F1EBE1; --bordeaux:#8E2433; --paper:#FFFFFF; --mute:#9B9B9B;
+  --display:"Bodoni Moda",Didot,"Times New Roman",serif; --ui:"Inter",system-ui,-apple-system,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:#000;color:var(--ivory);font-family:var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:1px solid currentColor;outline-offset:4px}
+.app{position:relative;height:100%;max-width:520px;margin:0 auto;overflow:hidden;background:var(--ink)}
+/* floating tab switch, no bar */
+.top{position:absolute;z-index:20;top:0;left:0;right:0;display:flex;justify-content:center;gap:22px;pointer-events:none;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.top button{pointer-events:auto;font:400 20px/1 var(--display);letter-spacing:.02em;min-width:28px;opacity:.5;padding:6px 2px;position:relative;text-shadow:0 1px 8px rgba(0,0,0,.35);transition:opacity .2s}
+.top button[aria-selected="true"]{opacity:1}
+.top button[aria-selected="true"]::after{content:"";position:absolute;left:30%;right:30%;bottom:-3px;height:2px;background:currentColor;border-radius:2px}
+.app[data-tab="public"] .top button{color:var(--ink);text-shadow:none}
+.app[data-tab="public"] .top{background:var(--paper);padding-bottom:12px}
+.mark{position:absolute;z-index:21;top:calc(env(safe-area-inset-top,0px) + 8px);left:max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.mark img{display:block;height:40px;width:auto}
+.mark .on-light{display:none}
+.mark .on-dark{filter:drop-shadow(0 1px 6px rgba(0,0,0,.35))}
+.app[data-tab="public"] .mark .on-light{display:block}
+.app[data-tab="public"] .mark .on-dark{display:none}
+.view{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transition:opacity .22s ease}
+.view::-webkit-scrollbar{display:none}
+/* ---------- FOR YOU ---------- */
+#foryou{scroll-snap-type:y mandatory}
+.post{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+.media{position:absolute;inset:0;overflow:hidden}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 60%}
+.post.live .media img{animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02) translateY(0)}to{transform:scale(1.12) translateY(-2%)}}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 20%,rgba(0,0,0,0) 50%,rgba(0,0,0,.66));pointer-events:none}
+.words{position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left,0px));right:84px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);display:flex;flex-direction:column;gap:6px;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.handle{font:600 14px/1.2 var(--ui)}
+.handle small{font-weight:400;opacity:.75;margin-left:6px}
+.words h2{margin:4px 0 0;font:400 clamp(44px,13vw,64px)/.92 var(--display);letter-spacing:-.015em;text-wrap:balance}
+.words h2 em{font-style:italic}
+.words p{margin:0;font-size:15px;line-height:1.42;max-width:30ch;opacity:.95}
+.tags{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13.5px}
+.tags button{opacity:.8;padding:3px 0;transition:opacity .2s}
+.tags button:hover,.tags button:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.info .tags{font:400 11.5px/1 var(--mono);letter-spacing:.04em;color:var(--mute)}
+/* vista de una etiqueta: todas las prendas y proyectos que la llevan */
+.tagview{position:absolute;inset:0;z-index:25;background:var(--paper);color:var(--ink);transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.tagview.open{transform:none}
+.tagbody{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding:calc(env(safe-area-inset-top,0px) + 56px) 0 calc(env(safe-area-inset-bottom,0px) + 40px)}
+.tagbody::-webkit-scrollbar{display:none}
+.tagbody h2{margin:0 16px 8px;font:400 clamp(34px,10vw,48px)/1 var(--display);text-align:center;overflow-wrap:anywhere}
+.tagbody .meta{text-align:center;font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tagbody h3{margin:0;padding:26px 16px 8px;font:400 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.ctx{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.ctx button{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--ink)}
+.ctx button.q{background:var(--bordeaux)}
+.ctx img{width:100%;height:100%;object-fit:cover;display:block}
+.ctx span{position:absolute;left:8px;right:8px;bottom:8px;font:400 16px/1.05 var(--display);color:var(--ivory);text-align:left}
+.go{margin-top:6px;align-self:flex-start;font:500 14px/1 var(--ui);display:inline-flex;gap:8px;align-items:center;border-bottom:1px solid rgba(241,235,225,.6);padding-bottom:4px}
+/* acciones discretas: iconos de trazo fino, sin rótulos ni sombras, como una nota al margen */
+.rail{position:absolute;z-index:2;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 36px);display:flex;flex-direction:column;gap:26px;align-items:center}
+.rb{display:flex;align-items:center;justify-content:center;width:32px;height:32px;opacity:.82;transition:opacity .2s}
+.rb:hover,.rb.on{opacity:1}
+.rb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.rb.on svg{fill:var(--ivory);stroke:var(--ivory)}
+.rb.on svg{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.3)}}
+.av{width:42px;height:42px;border-radius:50%;background:var(--ivory);color:var(--ink);font:400 22px/42px var(--display);text-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.burst{position:absolute;z-index:5;width:110px;height:110px;margin:-55px 0 0 -55px;pointer-events:none;animation:burst .8s ease forwards}
+.burst svg{width:100%;height:100%;fill:var(--ivory);opacity:.9}
+@keyframes burst{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.1);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.2) translateY(-40px);opacity:0}}
+.swipe{position:absolute;inset:0;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.swipe::-webkit-scrollbar{display:none}
+.swipe > div{flex:0 0 100%;height:100%;position:relative;scroll-snap-align:start}
+.swipe img{width:100%;height:100%;object-fit:cover}
+.ticks{position:absolute;z-index:3;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 50px);display:flex;justify-content:center;gap:4px}
+.ticks i{width:22px;height:2px;border-radius:2px;background:rgba(255,255,255,.35)}.ticks i.on{background:#fff}
+.post.quote{background:var(--bordeaux)}
+.post.quote .words{bottom:auto;top:28%;right:max(16px,env(safe-area-inset-right,0px))}
+.post.quote .words h2{font-size:clamp(52px,16vw,80px)}
+.flag{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.hint{position:absolute;z-index:3;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);text-align:center;font:500 11px/1 var(--mono);letter-spacing:.12em;opacity:.55;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(-5px)}}
+/* ---------- PUBLIC (Yeezy-like) ---------- */
+#public{background:var(--paper);color:var(--ink);padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.g{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:22px 6px 18px;aspect-ratio:3/4.4}
+.g img{flex:1;min-height:0;max-width:86%;object-fit:contain;transition:transform .25s ease}
+.g:active img{transform:scale(.96)}
+.g span,.code{font:400 13px/1 var(--mono);letter-spacing:.04em}
+/* cápsulas: un clic separa la tienda; lo que aún no ha salido se anuncia */
+.caps{display:flex;justify-content:center;gap:34px;padding:0 0 10px;font:400 17px/1 var(--ui)}
+.caps button{color:#CFCFCF;padding:6px 8px;transition:color .2s}
+.caps button[aria-pressed="true"]{color:var(--ink)}
+.g .soon{font:400 10px/1 var(--mono);letter-spacing:.1em;color:var(--bordeaux)}
+img.sketch{mix-blend-mode:multiply}
+.sign{display:flex;flex-direction:column;gap:10px;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sign input[type=email]{font:400 13px/1 var(--mono);letter-spacing:.04em;padding:12px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);width:100%;-webkit-user-select:text;user-select:text}
+.sign label{display:flex;gap:8px;align-items:flex-start;font:400 10.5px/1.5 var(--mono);color:var(--mute)}
+.sign .send{background:var(--ink);color:var(--paper);padding:13px;font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.ship{font:400 10.5px/1.5 var(--mono);color:var(--mute);letter-spacing:.04em}
+.foot{padding:36px 16px calc(env(safe-area-inset-bottom,0px) + 40px);text-align:center;font:400 10.5px/1.8 var(--mono);letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+/* product sheet: a vertical full-screen run through the whole collection, opened at the chosen piece */
+.sheet{position:absolute;inset:0;z-index:30;background:var(--paper);color:var(--ink);transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.sheet.open{transform:none}
+.run{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.run::-webkit-scrollbar{display:none}
+.piece{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
+.piece .angles{flex:1;min-height:0;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:calc(env(safe-area-inset-top,0px) + 50px)}
+.piece .angles::-webkit-scrollbar{display:none}
+.angles > div{flex:0 0 100%;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;position:relative}
+.angles img.r{max-height:88%;max-width:70%;object-fit:contain}
+.angles img.e{width:100%;height:100%;object-fit:cover}
+.angles .todo{font:400 12px/1.7 var(--mono);letter-spacing:.06em;color:var(--mute);text-align:center;text-transform:uppercase}
+.angles .spin{width:120px;height:120px;border:1px dashed #CFCFCF;border-radius:50%;margin:0 auto 16px;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.info{padding:14px max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 22px) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px;font-family:var(--mono)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.dots{display:flex;gap:6px}.dots i{width:5px;height:5px;border-radius:50%;background:#D5D5D5}.dots i.on{background:var(--ink)}
+.sizes{display:flex;gap:18px;font-size:13px}
+.sizes button{color:var(--mute);padding:6px 0}
+.sizes button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.add{align-self:flex-start;text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.add b{color:var(--ink);font-weight:500}
+.back{position:absolute;z-index:31;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(14px,env(safe-area-inset-left,0px));font:400 13px/1 var(--mono);letter-spacing:.06em;padding:6px 4px;color:var(--ink)}
+.toast{position:absolute;z-index:40;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);font:500 12px/1 var(--mono);letter-spacing:.06em;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app" id="app" data-tab="public">
+  <span class="mark" role="img" aria-label="ULÁN JOSH"><img class="on-light" src="../assets/logo-burdeos.png" alt=""><img class="on-dark" src="../assets/logo-marfil.png" alt=""></span>
+  <nav class="top" role="tablist" aria-label="ULÁN JOSH">
+    <button type="button" role="tab" id="t-public" aria-selected="true" aria-label="C · ropa">C</button>
+    <button type="button" role="tab" id="t-foryou" aria-selected="false" aria-label="P · proyectos">P</button>
+  </nav>
+  <main class="view" id="public" aria-label="Ropa"></main>
+  <main class="view" id="foryou" aria-label="Proyectos" hidden></main>
+  <section class="tagview" id="tagview" aria-label="Etiqueta" aria-hidden="true">
+    <button type="button" class="back" id="tagback">← Volver</button>
+    <div class="tagbody" id="tagbody"></div>
+  </section>
+  <section class="sheet" id="sheet" aria-label="Prenda" aria-hidden="true">
+    <button type="button" class="back" id="back">← Volver</button>
+    <div class="run" id="run"></div>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<!-- Animaciones: GSAP + ScrollTrigger (instalado 02-12-2026). Lenis está en ../assets/vendor pero apagado: choca con el deslizamiento de una publicación cada vez. -->
+<script src="../assets/vendor/gsap.min.js"></script>
+<script src="../assets/vendor/ScrollTrigger.min.js"></script>
+<script>if(window.gsap&&window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);</script>
+
+<script>
+"use strict";
+/* Content model shaped like a CMS export: creators, posts (FOR YOU), products (PUBLIC). A real CMS or a future app can feed it unchanged. */
+const CONTENT={
+ creators:{ulanjosh:{name:"ULÁN JOSH",handle:"ulanjosh",initial:"Ụ"}},
+ products:[
+  /* g: "h" hombre (Λ), "m" mujer (V), "u" sale en las dos. Imagen de prenda sola, sin la persona.
+     Para anunciar una prenda que aún no ha salido: añadir soon:"Próximamente" y su render cuando exista. */
+  {id:"uj-12",code:"UJ-01",name:"Vestido capa blanco de gasa",g:"m",render:"../assets/uj-12-prenda.webp",back:"../assets/uj-12-espalda.webp",editorial:"../assets/dialogo.jpg",post:"p4",tags:["#blanco","#gasa","#vestido"]},
+  {id:"uj-06",code:"UJ-02",name:"Abrigo cruzado azul con capucha",g:"h",render:"../assets/uj-06-prenda.webp",back:"../assets/uj-06-espalda.webp",tags:["#azul","#abrigo"]},
+  {id:"uj-11",code:"UJ-03",name:"Vestido lencero negro y encaje",g:"m",render:"../assets/uj-11-prenda.webp",tags:["#negro","#encaje","#vestido"]},
+  {id:"uj-04",code:"UJ-04",name:"Chaqueta negra línea burdeos",g:"h",render:"../assets/uj-04-chaqueta.webp",set:"../assets/uj-04-prenda.webp",editorial:"../assets/dialogo.jpg",post:"p4",tags:["#burdeos","#chándal","#chaqueta"]},
+  {id:"uj-13",code:"UJ-05",name:"Pantalón negro línea burdeos",g:"h",render:"../assets/uj-04-pantalon.webp",set:"../assets/uj-04-prenda.webp",editorial:"../assets/dialogo.jpg",post:"p4",tags:["#burdeos","#chándal","#pantalón"]},
+  {id:"uj-10",code:"UJ-06",name:"Top murciélago palmeras",g:"m",render:"../assets/uj-10-prenda.webp",back:"../assets/uj-10-espalda.webp",tags:["#arena","#top"]},
+  {id:"uj-08",code:"UJ-07",name:"Sudadera crudo con monograma",g:"h",render:"../assets/uj-08-prenda.webp",tags:["#crudo","#sudadera"]},
+  {id:"uj-09",code:"UJ-08",name:"Pantalón cruzado gris pizarra",g:"h",render:"../assets/uj-09-prenda.webp",tags:["#pizarra","#pantalón"]},
+  {id:"uj-05",code:"UJ-09",name:"Nubes · camiseta escote cuadrado",g:"h",render:"../assets/uj-05-prenda.webp",tags:["#negro","#camiseta"]},
+  {id:"uj-15",code:"UJ-10",name:"Blusa de encaje azul noche",g:"m",render:"../assets/uj-15-prenda.webp",set:"../assets/uj-15-conjunto.webp",tags:["#encaje","#blusa","#conjunto"]},
+  {id:"uj-16",code:"UJ-11",name:"Bermuda de encaje azul noche",g:"m",render:"../assets/uj-16-prenda.webp",set:"../assets/uj-15-conjunto.webp",tags:["#encaje","#bermuda","#conjunto"]},
+  {id:"uj-14",code:"UJ-12",name:"Chaqueta de piel negra efecto cocodrilo",g:"h",render:"../assets/uj-14-prenda.webp",tags:["#negro","#piel","#chaqueta"]}
+ ],
+ sexes:[["h","Λ","Hombre"],["m","V","Mujer"]],
+ posts:[
+  {id:"p1",type:"image",creator:"ulanjosh",title:"Entre <em>luces.</em>",text:"El marfil encuentra la noche.",tags:"#colección01 #look01",img:"../assets/noche.jpg"},
+  {id:"p2",type:"image",creator:"ulanjosh",title:"En calma.",text:"Una silueta. Todo el movimiento.",tags:"#colección01 #look02",img:"../assets/marfil.jpg"},
+  {id:"p3",type:"swipe",creator:"ulanjosh",title:"Tres <em>noches.</em>",text:"Dirección artística. Desliza para ver la serie.",tags:"#fotografía #direcciónartística",imgs:["../assets/dialogo.jpg","../assets/noche.jpg","../assets/marfil.jpg"]},
+  {id:"p4",type:"image",creator:"ulanjosh",title:"Diálogo.",text:"Marfil, negro y una línea de burdeos.",tags:"#colección01 #look03",img:"../assets/dialogo.jpg",products:["uj-12","uj-04","uj-13"]},
+  {id:"p5",type:"quote",creator:"ulanjosh",title:"EDEN <em>Night</em> 0.",text:"Ropa, música y proyectos en una sola noche. Fecha por anunciar.",tags:"#edennight #música #evento",example:true}
+ ]
+};
+const $=id=>document.getElementById(id);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const txt=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=s;return e;};
+const SVG={
+ heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.4A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.4-7.5 10.4z"/></svg>',
+ send:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>',
+ hanger:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a2 2 0 1 1 2-2M12 7v2l9 7H3l9-7"/></svg>',
+ save:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'
+};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let liked=store.get("uj-liked",{}),saved=store.get("uj-saved",{});
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),1500);}
+
+/* ---------- ETIQUETAS: todo conectado ---------- */
+const postTags=p=>(p.tags||"").split(/\s+/).filter(Boolean);
+const prodTags=pr=>{const s=new Set(pr.tags||[]);const post=CONTENT.posts.find(p=>p.id===pr.post);if(post)postTags(post).forEach(t=>s.add(t));return [...s];};
+function tagRow(tags){const r=el("span","tags");tags.forEach(t=>{const b=txt("button",null,t);b.type="button";b.onclick=e=>{e.stopPropagation();openTag(t);};r.append(b);});return r;}
+function openTag(t){closePiece();const body=$("tagbody");body.textContent="";
+ const prods=CONTENT.products.filter(pr=>prodTags(pr).includes(t)),posts=CONTENT.posts.filter(p=>postTags(p).includes(t));
+ body.append(txt("h2",null,t),txt("div","meta",prods.length+(prods.length===1?" prenda":" prendas")+" · "+posts.length+(posts.length===1?" proyecto":" proyectos")));
+ if(prods.length){body.append(txt("h3",null,"Ropa"));const g=el("div","grid");
+  prods.forEach(pr=>{const b=el("button","g");b.type="button";b.setAttribute("aria-label",pr.code+" "+pr.name);const im=new Image();im.src=pr.render;im.alt="";if(pr.sketch)im.className="sketch";b.append(im,txt("span",null,pr.code));b.onclick=()=>openPiece(pr.id);g.append(b);});body.append(g);}
+ if(posts.length){body.append(txt("h3",null,"Proyectos"));const g=el("div","ctx");
+  posts.forEach(p=>{const b=el("button",p.type==="quote"?"q":null);b.type="button";const src=p.img||(p.imgs&&p.imgs[0]);if(src){const im=new Image();im.src=src;im.alt="";b.append(im);}b.append(el("span",null,p.title));
+   b.onclick=()=>{closeTag();setTab("foryou");requestAnimationFrame(()=>$("foryou").scrollTo({top:$(p.id).offsetTop}));};g.append(b);});body.append(g);}
+ body.scrollTo({top:0});const tv=$("tagview");tv.classList.add("open");tv.setAttribute("aria-hidden","false");}
+function closeTag(){const tv=$("tagview");tv.classList.remove("open");tv.setAttribute("aria-hidden","true");}
+$("tagback").onclick=closeTag;
+
+/* ---------- FOR YOU ---------- */
+function railBtn(icon,label,on,state){const b=el("button","rb"+(state?" on":""),SVG[icon]);b.type="button";b.append(txt("span",null,label));b.setAttribute("aria-label",label);b.onclick=e=>{e.stopPropagation();on(b);};return b;}
+function setLike(p,btn,v){liked[p.id]=v;store.set("uj-liked",liked);btn.classList.toggle("on",v);btn.querySelector("span").textContent=v?"1":"Me gusta";}
+function renderForYou(){const f=$("foryou");f.textContent="";
+ CONTENT.posts.forEach((p,i)=>{const s=el("article","post"+(p.type==="quote"?" quote":""));s.id=p.id;
+  if(p.type==="image"){const m=el("div","media");const im=new Image();im.src=p.img;im.alt="";im.decoding="async";if(i>1)im.loading="lazy";m.append(im);s.append(m,el("div","shade"));}
+  if(p.type==="swipe"){const w=el("div","swipe");const tk=el("div","ticks");p.imgs.forEach((src,k)=>{const d=el("div");const im=new Image();im.src=src;im.alt="";im.loading="lazy";d.append(im);w.append(d);tk.append(el("i",k?"":"on"));});
+   w.addEventListener("scroll",()=>{const k=Math.round(w.scrollLeft/w.clientWidth);[...tk.children].forEach((t,j)=>t.classList.toggle("on",j===k));},{passive:true});s.append(w,el("div","shade"),tk);}
+  const c=CONTENT.creators[p.creator];const w=el("div","words");
+  const h=el("div","handle");h.textContent=c.handle;if(p.example)h.append(txt("small",null,"· ejemplo"));
+  w.append(h,el("h2",null,p.title),txt("p",null,p.text),tagRow(postTags(p)));
+  if(p.products){const g=el("button","go");g.type="button";g.append(txt("span",null,p.products.length>1?"Ver las "+p.products.length+" prendas":"Ver la prenda"),txt("span",null,"→"));g.onclick=()=>openPiece(p.products[0]);w.append(g);}
+  s.append(w);
+  const r=el("div","rail");
+  const lk=railBtn("heart",liked[p.id]?"1":"Me gusta",b=>setLike(p,b,!liked[p.id]),liked[p.id]);r.append(lk);
+  r.append(railBtn("save","Guardar",b=>{saved[p.id]=!saved[p.id];store.set("uj-saved",saved);b.classList.toggle("on",saved[p.id]);toast(saved[p.id]?"Guardado":"Quitado de guardados");},saved[p.id]));
+  if(navigator.share)r.append(railBtn("send","Enviar",()=>navigator.share({title:"ULÁN JOSH",text:p.text}).catch(()=>{})));
+  if(p.products)r.append(railBtn("hanger","Prendas",()=>openPiece(p.products[0])));
+  s.append(r);
+  // double tap anywhere to like, like the apps
+  let last=0;s.addEventListener("click",e=>{if(e.target.closest("button"))return;const now=Date.now();if(now-last<320){const b=el("div","burst",SVG.heart);const box=s.getBoundingClientRect();b.style.left=(e.clientX-box.left)+"px";b.style.top=(e.clientY-box.top)+"px";s.append(b);setTimeout(()=>b.remove(),800);if(!liked[p.id])setLike(p,lk,true);last=0;}else last=now;});
+  if(i===0)s.append(txt("div","hint","Desliza ↑"));
+  f.append(s);});
+ // only the post on screen drifts; saves battery
+ const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("live",e.isIntersecting)),{root:f,threshold:.6});
+ f.querySelectorAll(".post").forEach(p=>io.observe(p));}
+
+/* ---------- PUBLIC ---------- */
+let sex=store.get("uj-sex","h");if(!["h","m"].includes(sex))sex="h";
+const inCap=()=>CONTENT.products.filter(p=>p.g===sex||p.g==="u");
+function renderPublic(){const pub=$("public");pub.textContent="";
+ const cs=el("div","caps");CONTENT.sexes.forEach(([k,sym,name])=>{const b=txt("button",null,sym);b.type="button";b.setAttribute("aria-label",name);b.setAttribute("aria-pressed",k===sex);b.onclick=()=>{sex=k;store.set("uj-sex",k);renderPublic();renderRun();pub.scrollTo({top:0});};cs.append(b);});
+ const g=el("div","grid");
+ inCap().forEach(pr=>{const b=el("button","g");b.type="button";b.setAttribute("aria-label",pr.code+" "+pr.name);const im=new Image();im.src=pr.render;im.alt="";im.loading="lazy";if(pr.sketch)im.className="sketch";b.append(im,txt("span",null,pr.code));if(pr.soon)b.append(txt("span","soon",pr.soon));b.onclick=()=>openPiece(pr.id);g.append(b);});
+ pub.append(cs,g,el("div","foot","ULÁN JOSH · Colección 01<br>Versión de prueba"));}
+let signTimer=null;
+function renderRun(){const run=$("run");run.textContent="";
+ inCap().forEach(pr=>{const s=el("article","piece");s.id="piece-"+pr.id;
+  const a=el("div","angles");const d=el("div","dots");
+  /* set: prendas que se venden sueltas pero forman conjunto; primero la pieza sola y, al deslizar, el conjunto */
+  const slides=[["r",pr.render],...(pr.set?[["r",pr.set]]:[]),...(pr.back?[["r",pr.back]]:[]),...(!pr.soon&&pr.editorial?[["e",pr.editorial]]:[]),["3d",null]];
+  slides.forEach(([k,src],n)=>{const box=el("div");if(src){const im=new Image();im.className=k+(pr.sketch?" sketch":"");im.src=src;im.alt=pr.name;im.loading="lazy";box.append(im);}
+   else box.append(el("div","todo",'<div class="spin"></div>Vista 3D 360°<br>pendiente del vídeo de la prenda'));a.append(box);d.append(el("i",n?"":"on"));});
+  a.addEventListener("scroll",()=>{const k=Math.round(a.scrollLeft/a.clientWidth);[...d.children].forEach((x,j)=>x.classList.toggle("on",j===k));},{passive:true});
+  const info=el("div","info");const r1=el("div","row");r1.append(txt("span","code",pr.code),d);
+  if(pr.soon){const r2=el("div","row");r2.append(txt("span",null,pr.name),txt("span",null,pr.soon));
+   const sg=el("div");sg.id="sign-"+pr.id;info.append(r1,r2,tagRow(prodTags(pr)),sg);s.append(a,info);run.append(s);return;}
+  const r2=el("div","row");r2.append(txt("span",null,pr.name),txt("span",null,"— €"));
+  const sz=el("div","sizes");["S","M","L","XL"].forEach(v=>{const b=txt("button",null,v);b.type="button";b.setAttribute("aria-pressed","false");b.onclick=()=>[...sz.children].forEach(x=>x.setAttribute("aria-pressed",x===b));sz.append(b);});
+  const add=el("button","add","<b>Añadir</b> · la tienda se conecta más adelante");add.type="button";add.onclick=()=>toast("Compra disponible cuando se conecte Shopify");
+  const look=el("button","add","Ver el proyecto →");look.type="button";look.onclick=()=>{closePiece();setTab("foryou");requestAnimationFrame(()=>{const p=$(pr.post);if(p)$("foryou").scrollTo({top:p.offsetTop});});};
+  info.append(r1,r2,tagRow(prodTags(pr)),sz,add,...(pr.post?[look]:[]),txt("div","ship","Envío, plazos y devoluciones: se muestran antes de pagar."));s.append(a,info);run.append(s);});}
+/* el aviso del lanzamiento no salta al entrar: aparece a los 7 s, dentro de la ficha */
+function showSign(id){const box=$("sign-"+id);if(!box||box.firstChild)return;box.className="sign";
+ box.innerHTML='<span class="ship">Recibe el aviso cuando salga</span><form><input type="email" required placeholder="CORREO ELECTRÓNICO" aria-label="Correo electrónico"><label><input type="checkbox" required> Acepto recibir correos de ULÁN JOSH. No hace falta para comprar y puedo darme de baja cuando quiera.</label><button class="send" type="submit">Avisadme</button></form>';
+ box.querySelector("form").onsubmit=e=>{e.preventDefault();toast("Apuntado · versión de prueba, no se guarda");};}
+function openPiece(id){const pr=CONTENT.products.find(x=>x.id===id);if(pr&&pr.g!=="u"&&pr.g!==sex){sex=pr.g;store.set("uj-sex",sex);renderPublic();renderRun();}
+ const sh=$("sheet");sh.classList.add("open");sh.setAttribute("aria-hidden","false");const p=$("piece-"+id);if(p)$("run").scrollTo({top:p.offsetTop});
+ clearTimeout(signTimer);if(pr&&pr.soon)signTimer=setTimeout(()=>showSign(id),7000);}
+function closePiece(){clearTimeout(signTimer);const sh=$("sheet");sh.classList.remove("open");sh.setAttribute("aria-hidden","true");}
+$("back").onclick=closePiece;
+
+/* ---------- tabs: two independent feeds that keep their place ---------- */
+function setTab(t){$("app").dataset.tab=t;["foryou","public"].forEach(k=>{$(k).hidden=k!==t;$("t-"+k).setAttribute("aria-selected",k===t);});}
+$("t-foryou").onclick=()=>setTab("foryou");$("t-public").onclick=()=>setTab("public");setTab("public");
+let sx=null,sy=null;
+/* cambiar de pestaña deslizando solo si el dedo empieza en el borde: así deslizar fotos nunca cambia de página */
+document.addEventListener("touchstart",e=>{if(e.target.closest(".swipe,.angles,.sheet,.tagview"))return;const x0=e.touches[0].clientX,w=$("app").getBoundingClientRect();if(x0-w.left>36&&w.right-x0>36)return;sx=x0;sy=e.touches[0].clientY;},{passive:true});
+document.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)setTab(dx<0?"foryou":"public");},{passive:true});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if($("sheet").classList.contains("open"))closePiece();else closeTag();}});
+renderForYou();renderPublic();renderRun();
+</script>
+<script>
+/* Animaciones con GSAP (elegidas por el dueño, 02-12-2026): 1 · la ropa entra en cascada · 2 · titulares de proyecto que se revelan */
+(()=>{if(!window.gsap||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+const a="12";
+/* 1 · Colección en cascada: al abrir la tienda y al cambiar de cápsula, las prendas aparecen una tras otra, como colgándose en el burro */
+if(a.includes("1")){
+ const cascade=()=>{const items=document.querySelectorAll("#public .g");
+  gsap.fromTo(".mark img",{opacity:0,y:-6},{opacity:1,y:0,duration:.7,ease:"power2.out"});
+  gsap.fromTo(items,{opacity:0,y:28},{opacity:1,y:0,duration:.8,ease:"power3.out",stagger:{each:.07,grid:"auto",from:"start"},clearProps:"transform"});
+  gsap.fromTo("#public .g span",{opacity:0},{opacity:1,duration:.5,delay:.35,stagger:.07});};
+ const orig=renderPublic;renderPublic=function(){orig.apply(this,arguments);cascade();};
+ cascade();
+ $("t-public").addEventListener("click",cascade);}
+/* 2 · Titular de revista: en Proyectos, cada vez que llega una publicación, el título se descubre de abajo arriba y el resto entra detrás */
+if(a.includes("2")){
+ const f=$("foryou");
+ const reveal=post=>{const w=post.querySelector(".words");if(!w)return;const now=Date.now();if(now-(post._uj||0)<900)return;post._uj=now;const h=w.querySelector("h2");const rest=[...w.children].filter(x=>x!==h);
+  gsap.killTweensOf([h,...rest]);
+  gsap.timeline()
+   .fromTo(h,{clipPath:"inset(100% 0 0 0)",y:30},{clipPath:"inset(0% 0 0 0)",y:0,duration:1,ease:"power4.out"})
+   .fromTo(rest,{opacity:0,y:14},{opacity:1,y:0,duration:.6,ease:"power2.out",stagger:.08},"-=.55");};
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)reveal(e.target);}),{root:f,threshold:.6});
+ f.querySelectorAll(".post").forEach(p=>io.observe(p));
+ /* al entrar en la pestaña se lanza ya, sin esperar al observador; la marca de tiempo evita que se dispare dos veces */
+ $("t-foryou").addEventListener("click",()=>requestAnimationFrame(()=>{const p=[...f.querySelectorAll(".post")].find(x=>{const r=x.getBoundingClientRect();return r.top>=-5&&r.top<innerHeight/2;});if(p)reveal(p);}));}
+})();
+</script>
+<script>
+/* Deslizar suave en ordenador (02-12-2026): con rueda o trackpad, cada gesto pasa a la publicación siguiente con un movimiento suave, como TikTok en el ordenador.
+   En el móvil no cambia nada: ahí el dedo ya desliza de forma nativa. */
+(()=>{if(!window.gsap)return;
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function smoothStep(box){let busy=false,acc=0,last=0;
+ const go=dir=>{const h=box.clientHeight,n=Math.round(box.scrollHeight/h),i=Math.round(box.scrollTop/h),to=Math.max(0,Math.min(n-1,i+dir));
+  if(to===i){acc=0;return;}busy=true;acc=0;box.style.scrollSnapType="none";
+  gsap.to(box,{scrollTop:to*h,duration:calm?0:.75,ease:"power3.out",overwrite:true,onComplete:()=>{box.style.scrollSnapType="";
+   /* el trackpad sigue mandando impulsos un rato: esperar a que pare para no saltar dos */
+   const wait=()=>{if(Date.now()-last>160)busy=false;else setTimeout(wait,60);};wait();}});};
+ box.addEventListener("wheel",e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();last=Date.now();if(busy)return;
+  acc+=e.deltaMode===1?e.deltaY*40:e.deltaY;if(Math.abs(acc)>24)go(acc>0?1:-1);},{passive:false});
+ box.addEventListener("keydown",e=>{const d={ArrowDown:1,PageDown:1," ":1,ArrowUp:-1,PageUp:-1}[e.key];if(!d||e.target.closest("input,textarea"))return;e.preventDefault();if(!busy)go(d);});
+ box.tabIndex=-1;}
+smoothStep($("foryou"));smoothStep($("run"));
+})();
+</script>
+
+

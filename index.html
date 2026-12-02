@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ULÁN JOSH · Tienda ordenador</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script type="importmap">{"imports":{"three":"./assets/mundo/lib/three.module.js"}}</script>
+<style>
+:root{--ink:#0A0908;--ivory:#F1EBE1;--paper:#fff;--mute:#9B9B9B;--bordeaux:#8E2433;--serif:"Bodoni Moda",Georgia,serif;--ui:Inter,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--ivory);font-family:var(--ui);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#escena{position:fixed;inset:0;touch-action:none}
+#escena canvas{display:block;width:100%;height:100%}
+/* cabecera */
+header{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:18px 28px;background:linear-gradient(#0A0908cc,#0A090800);pointer-events:none}
+header>*{pointer-events:auto}
+.marca{font-family:var(--serif);font-size:22px;letter-spacing:.22em}
+nav{display:flex;gap:26px;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+nav button{opacity:.75;padding:6px 0;border-bottom:1px solid transparent}
+nav button:hover,nav button.on{opacity:1;border-color:var(--ivory)}
+/* puntos */
+#puntos{position:fixed;inset:0;z-index:10;pointer-events:none}
+.pt{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:auto;display:grid;place-items:center;will-change:transform,opacity;transition:opacity .25s}
+.pt i{width:11px;height:11px;border-radius:50%;background:var(--ivory);box-shadow:0 0 0 1px #0006,0 0 0 7px #f1ebe133;transition:transform .2s,box-shadow .2s}
+.pt:hover i,.pt:focus-visible i{transform:scale(1.25);box-shadow:0 0 0 1px #0006,0 0 0 11px #f1ebe144}
+.pt span{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);white-space:nowrap;font:500 11px var(--mono);letter-spacing:.06em;background:var(--ivory);color:var(--ink);padding:5px 8px;opacity:0;pointer-events:none;transition:opacity .2s}
+.pt:hover span,.pt:focus-visible span{opacity:1}
+.pt.arte i,.pt.tele i{border-radius:0;transform:rotate(45deg)}
+.pt.arte:hover i,.pt.tele:hover i{transform:rotate(45deg) scale(1.25)}
+/* ficha */
+#ficha{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--ivory);color:var(--ink);transform:translateX(102%);transition:transform .45s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
+#ficha.abierta{transform:none}
+#ficha.izq{right:auto;left:0;transform:translateX(-102%)}
+#ficha.izq.abierta{transform:none}
+#ficha .cab{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #0001;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+#ficha .cuerpo{overflow:auto;padding:22px;flex:1}
+.pieza{margin-bottom:26px}
+.pieza img{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--paper);display:block}
+.pieza .cod{font:500 11px var(--mono);letter-spacing:.1em;color:var(--bordeaux);margin:14px 0 4px}
+.pieza h2{font:400 24px/1.15 var(--serif);margin:0 0 8px}
+.pieza p{margin:0;font-size:13px;line-height:1.5;color:#0A0908aa}
+.obra img{aspect-ratio:auto;object-fit:cover;background:none}
+.prox{aspect-ratio:16/9;background:var(--ink);color:var(--ivory);display:grid;place-items:center;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+video{width:100%;display:block;background:#000}
+/* colección */
+#col{position:fixed;z-index:15;left:0;right:0;bottom:0;padding:0 28px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#0A090800,#0A0908d9 55%);transition:transform .4s}
+#col.oculta{transform:translateY(calc(100% - 46px))}
+#col .tit{display:flex;justify-content:space-between;align-items:center;height:46px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+#col .fila{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#col .fila::-webkit-scrollbar{display:none}
+.tarj{flex:0 0 auto;width:96px;text-align:left;opacity:.85}
+.tarj:hover,.tarj.on{opacity:1}
+.tarj img{width:96px;height:118px;object-fit:contain;background:#f1ebe1;display:block}
+.tarj b{display:block;font:500 10px var(--mono);letter-spacing:.08em;margin-top:6px}
+.tarj em{display:block;font:normal 11px/1.25 var(--ui);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pista{position:fixed;z-index:12;left:50%;top:76px;transform:translateX(-50%);font:500 11px var(--mono);letter-spacing:.08em;background:#0A0908aa;padding:8px 12px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+/* espera */
+#espera{position:fixed;inset:0;z-index:50;background:#0A0908 url(assets/mundo/poster.jpg) center/cover;display:grid;place-items:center;transition:opacity .9s}
+#espera::before{content:"";position:absolute;inset:0;background:#0A0908aa;backdrop-filter:blur(6px)}
+#espera div{position:relative;text-align:center}
+#espera h1{font:400 34px var(--serif);letter-spacing:.24em;margin:0 0 18px}
+#espera p{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:0}
+#barra{width:220px;height:1px;background:#f1ebe133;margin:16px auto 0}
+#barra i{display:block;height:1px;width:0;background:var(--ivory);transition:width .3s}
+@media (max-width:700px){
+ header{padding:14px 16px}.marca{font-size:17px}nav{gap:14px;font-size:10px}
+ #ficha{top:auto;left:0;width:100%;height:72vh;transform:translateY(102%)}
+ #col{padding-left:16px;padding-right:16px}
+ #pista{top:60px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<div id="espera"><div><h1>ULÁN JOSH</h1><p id="estado">Entrando en la tienda</p><div id="barra"><i></i></div></div></div>
+<header>
+  <div class="marca">ULÁN JOSH</div>
+  <nav><button data-ir="inicio">Tienda</button><button data-ir="arte">Arte</button><button data-ir="tele">Audiovisual</button></nav>
+</header>
+<div id="escena"></div>
+<div id="puntos"></div>
+<div id="pista"></div>
+<section id="col"><div class="tit"><span>Colección 01 · 12 piezas</span><button id="plegar">Ocultar</button></div><div class="fila" id="fila"></div></section>
+<aside id="ficha" aria-live="polite"><div class="cab"><span id="fcab"></span><button id="cerrar">Cerrar ✕</button></div><div class="cuerpo" id="fcuerpo"></div></aside>
+
+<script type="module">
+import * as THREE from "three";
+
+/* ---------- datos ---------- */
+const PIEZAS={
+ "UJ-01":{n:"Vestido capa blanco de gasa",img:"assets/uj-12-prenda.webp",m:"blanco"},
+ "UJ-02":{n:"Abrigo cruzado azul con capucha",img:"assets/uj-06-prenda.webp",m:"abrigo"},
+ "UJ-03":{n:"Vestido lencero negro y encaje",img:"assets/uj-11-prenda.webp",m:"lencero"},
+ "UJ-04":{n:"Chándal línea burdeos · chaqueta",img:"assets/uj-04-chaqueta.webp",m:"chandal"},
+ "UJ-05":{n:"Chándal línea burdeos · pantalón",img:"assets/uj-04-pantalon.webp",m:"chandal"},
+ "UJ-06":{n:"Top murciélago palmeras",img:"assets/uj-10-prenda.webp",m:"palmas"},
+ "UJ-07":{n:"Sudadera crudo con monograma",img:"assets/uj-08-prenda.webp",m:"sudadera"},
+ "UJ-08":{n:"Pantalón cruzado gris pizarra",img:"assets/uj-09-prenda.webp",m:"sudadera"},
+ "UJ-09":{n:"Nubes · camiseta escote cuadrado",img:"assets/uj-05-prenda.webp",m:"camiseta"},
+ "UJ-10":{n:"Blusa de encaje azul noche",img:"assets/uj-15-prenda.webp",m:"encaje"},
+ "UJ-11":{n:"Bermuda de encaje azul noche",img:"assets/uj-16-prenda.webp",m:"encaje"},
+ "UJ-12":{n:"Chaqueta de piel negra efecto cocodrilo",img:"assets/uj-14-prenda.webp",m:"piel"}
+};
+/* posiciones medidas dentro del mundo 3D (x, y, z) */
+const PUNTOS=[
+ {id:"blanco",t:"prenda",p:[-2.65,-0.05,-3.03],cods:["UJ-01"]},
+ {id:"palmas",t:"prenda",p:[-2.38,-0.05,-4.26],cods:["UJ-06"]},
+ {id:"lencero",t:"prenda",p:[-2.2,-0.1,-5.93],cods:["UJ-03"]},
+ {id:"sudadera",t:"prenda",p:[-1.94,-0.1,-7.11],cods:["UJ-07","UJ-08"]},
+ {id:"abrigo",t:"prenda",p:[-1.88,-0.05,-9.3],cods:["UJ-02"]},
+ {id:"chandal",t:"prenda",p:[1.14,-0.05,-9.53],cods:["UJ-04","UJ-05"]},
+ {id:"camiseta",t:"prenda",p:[2.54,-0.1,-6.46],cods:["UJ-09","UJ-08"]},
+ {id:"encaje",t:"prenda",p:[2.84,-0.05,-4.96],cods:["UJ-10","UJ-11"]},
+ {id:"piel",t:"prenda",p:[2.93,-0.02,-3.17],cods:["UJ-12"]},
+ {id:"arte1",t:"arte",p:[3.05,0.62,-8.04],obra:{n:"Entre luces.",d:"Fotografía · dirección artística",img:"assets/noche.jpg"}},
+ {id:"arte2",t:"arte",p:[3.39,0.62,-6.26],obra:{n:"Diálogo.",d:"Fotografía · dirección artística",img:"assets/dialogo.jpg"}},
+ {id:"arte3",t:"arte",p:[3.83,0.66,-4.45],obra:{n:"En calma.",d:"Fotografía · dirección artística",img:"assets/marfil.jpg"}},
+ {id:"tv1",t:"tele",p:[2.79,-0.5,-8.02],tele:{n:"Videoclips",video:""}},
+ {id:"tv2",t:"tele",p:[3.13,-0.47,-6.16],tele:{n:"Eventos",video:""}},
+ {id:"tv3",t:"tele",p:[3.5,-0.45,-4.3],tele:{n:"La tienda",video:""}}
+];
+/* zonas que la herramienta se inventó: nunca deben entrar en pantalla */
+const VETADO=[]; /* puntos que no deben entrar en pantalla, si hiciera falta */
+const BORDE=1.95; /* la vista nunca pasa de este ángulo: detrás está la entrada inventada */
+const ZINI=0, ZFIN=-1.4, XCAM=0, FOV0=44;
+/* la foto de la tienda: ángulo de su lente y tamaño (medidos contra el mundo 3D) */
+const HF=95, IW=6336, IH=2688;
+
+/* ---------- escena ---------- */
+const cont=document.getElementById("escena");
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(FOV0,innerWidth/innerHeight,0.05,200);
+scene.background=new THREE.Color(0x0A0908);
+const r=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+const Q=new URLSearchParams(location.search);r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(innerWidth,innerHeight);cont.appendChild(r.domElement);
+function pintar(){r.render(scene,cam)}
+/* ---------- la foto con relieve: cada trozo de la imagen se coloca a su distancia real ---------- */
+const AH=THREE.MathUtils.degToRad(HF/2), AV=Math.atan(Math.tan(AH)*IH/IW);
+async function montar(){
+  const tex=await new THREE.TextureLoader().loadAsync("./assets/mundo/fondo.jpg");
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=r.capabilities.getMaxAnisotropy();
+  const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src="./assets/mundo/fondo-prof.png"});
+  const W=im.width,H=im.height,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data;
+  const tH=Math.tan(AH),tV=tH*IH/IW,lo=1/14,hi=1/0.5;
+  const pos=new Float32Array(W*H*3),uv=new Float32Array(W*H*2),idx=new Uint32Array((W-1)*(H-1)*6);
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,q=(d[k*4]*256+d[k*4+1])/65535,z=1/(lo+q*(hi-lo)),u=i/(W-1),w=j/(H-1);
+    pos[k*3]=(2*u-1)*tH*z;pos[k*3+1]=-(2*w-1)*tV*z;pos[k*3+2]=-z;uv[k*2]=u;uv[k*2+1]=1-w;}
+  let n=0;for(let j=0;j<H-1;j++)for(let i=0;i<W-1;i++){const a=j*W+i,b=a+1,c2=a+W,e2=c2+1;idx[n++]=a;idx[n++]=c2;idx[n++]=b;idx[n++]=b;idx[n++]=c2;idx[n++]=e2;}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("uv",new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(idx,1));
+  const malla=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));malla.frustumCulled=false;scene.add(malla);return malla;
+}
+const LIBRE=new URLSearchParams(location.search).has("libre");
+
+const e={z:ZINI,x:XCAM,yaw:0,pitch:0, tz:ZINI,tx:XCAM,tyaw:0,tpitch:0, mx:0,my:0, base:0, fov:FOV0,tfov:FOV0};
+const tactil=matchMedia("(hover:none)").matches;
+const medioHde=f=>Math.atan(Math.tan(THREE.MathUtils.degToRad(f/2))*cam.aspect);
+/* cuánto se puede girar sin que asome el borde de la foto: más cuanto más zoom o más dentro */
+function limites(f,z){const g=Math.max(0.02,AH-medioHde(f)-0.015+Math.abs(z)*0.10);return [g,g]}
+function sujetar(){
+  e.tfov=Math.min(FOV0,Math.max(17,e.tfov));e.tz=-(FOV0-e.tfov)/(FOV0-17)*0.3; // acercarse = zoom, con un paso corto para dar relieve
+  const [i,d]=LIBRE?[3,3]:limites(e.fov,e.z);e.tyaw=Math.min(i,Math.max(-d,e.tyaw));
+  const pv=LIBRE?1:Math.max(0,AV-THREE.MathUtils.degToRad(e.fov/2)-0.012+Math.abs(e.z)*0.03);
+  e.tpitch=Math.min(pv,Math.max(-pv,e.tpitch));
+}
+/* mirar */
+let arr=null;
+cont.addEventListener("pointerdown",ev=>{arr={x:ev.clientX,y:ev.clientY,yaw:e.base,p:e.tpitch,mov:0};cont.setPointerCapture(ev.pointerId)});
+cont.addEventListener("pointermove",ev=>{
+  if(arr){const dx=ev.clientX-arr.x,dy=ev.clientY-arr.y;arr.mov=Math.max(arr.mov,Math.abs(dx)+Math.abs(dy));
+    e.base=arr.yaw+dx*0.0035;e.tpitch=arr.p+dy*0.002;}
+  else if(!tactil){e.mx=(ev.clientX/innerWidth-.5)*2;e.my=(ev.clientY/innerHeight-.5)*2;}
+});
+addEventListener("pointerup",()=>{arr=null});
+/* andar */
+cont.addEventListener("wheel",ev=>{ev.preventDefault();e.tfov-=ev.deltaY*0.02;pista(0)},{passive:false});
+addEventListener("keydown",ev=>{if(ev.key==="ArrowUp"||ev.key==="w")e.tfov-=5;if(ev.key==="ArrowDown"||ev.key==="s")e.tfov+=5;if(ev.key==="ArrowLeft"||ev.key==="a")e.base+=.15;if(ev.key==="ArrowRight"||ev.key==="d")e.base-=.15;if(ev.key==="Escape")cerrar()});
+let pz=null;cont.addEventListener("touchmove",ev=>{if(ev.touches.length===2){const d=Math.hypot(ev.touches[0].clientX-ev.touches[1].clientX,ev.touches[0].clientY-ev.touches[1].clientY);if(pz!=null)e.tfov-=(d-pz)*0.08;pz=d;arr=null}},{passive:true});
+cont.addEventListener("touchend",()=>pz=null);
+
+/* ---------- puntos ---------- */
+const capa=document.getElementById("puntos");
+for(const P of PUNTOS){
+  const b=document.createElement("button");b.className="pt "+P.t;
+  const et=P.t==="prenda"?P.cods.map(c=>c).join(" + ")+" · "+PIEZAS[P.cods[0]].n:P.t==="arte"?P.obra.n:P.tele.n+" · vídeo";
+  b.innerHTML="<i></i><span>"+et+"</span>";b.setAttribute("aria-label",et);
+  b.addEventListener("click",()=>abrir(P,true));capa.appendChild(b);P.el=b;P.v=new THREE.Vector3(...P.p);
+}
+const v=new THREE.Vector3();
+function colocar(){
+  for(const P of PUNTOS){
+    v.copy(P.v).project(cam);
+    const dentro=v.z<1&&Math.abs(v.x)<1.02&&Math.abs(v.y)<1.02;
+    const dist=P.v.distanceTo(cam.position);
+    if(!dentro||dist<0.9){P.el.style.opacity=0;P.el.style.pointerEvents="none";continue}
+    P.el.style.opacity=1;P.el.style.pointerEvents="auto";
+    P.el.style.transform=`translate(${(v.x*.5+.5)*innerWidth}px,${(-v.y*.5+.5)*innerHeight}px)`;
+  }
+}
+/* ---------- ficha ---------- */
+const ficha=document.getElementById("ficha"),fcab=document.getElementById("fcab"),fcu=document.getElementById("fcuerpo");
+function irA(P){ // sin moverse casi del sitio: acercar con zoom, que es donde la foto se ve nítida
+  e.tz=ZINI;const dx=P.p[0],dz=P.p[2]-e.tz,d=Math.hypot(dx,dz);
+  e.tfov=Math.min(FOV0,Math.max(17,THREE.MathUtils.radToDeg(2*Math.atan((P.t==="prenda"?1.55:1.15)/d))));
+  const a=Math.atan2(-dx,-dz), off=innerWidth>700?0.33*medioHde(e.tfov):0; // la ficha sale al lado contrario de la pieza
+  e.base=a+(dx>0?1:-1)*off; e.mx=0; e.tpitch=Math.atan2(P.p[1]+(P.t==="prenda"?-0.15:0),d);
+}
+function abrir(P,mover){
+  const izq=P.p[0]>0;if(ficha.classList.contains("izq")!==izq){ficha.style.transition="none";ficha.classList.remove("abierta");ficha.classList.toggle("izq",izq);void ficha.offsetWidth;ficha.style.transition=""}
+  if(mover)irA(P);
+  if(P.t==="prenda"){fcab.textContent=P.cods.length>1?"Conjunto · "+P.cods.length+" piezas":"Prenda";
+    fcu.innerHTML=P.cods.map(c=>`<article class="pieza"><img src="${PIEZAS[c].img}" alt="${PIEZAS[c].n}" loading="lazy"><div class="cod">${c}</div><h2>${PIEZAS[c].n}</h2><p>Colección 01. Precio y tallas, próximamente.</p></article>`).join("");
+  }else if(P.t==="arte"){fcab.textContent="Arte";
+    fcu.innerHTML=`<article class="pieza obra"><img src="${P.obra.img}" alt="${P.obra.n}"><div class="cod">OBRA</div><h2>${P.obra.n}</h2><p>${P.obra.d}</p></article>`;
+  }else{fcab.textContent="Audiovisual";
+    fcu.innerHTML=`<article class="pieza">${P.tele.video?`<video src="${P.tele.video}" controls playsinline autoplay></video>`:`<div class="prox">Próximamente</div>`}<div class="cod">PANTALLA</div><h2>${P.tele.n}</h2><p>${P.tele.video?"":"Aquí se verá el vídeo cuando esté listo."}</p></article>`;}
+  fcu.scrollTop=0;pi.style.opacity=0;ficha.classList.add("abierta");col.classList.add("oculta");plegar.textContent="Ver colección";
+  document.querySelectorAll(".tarj").forEach(t=>t.classList.toggle("on",P.t==="prenda"&&P.cods.includes(t.dataset.c)));
+}
+function cerrar(){e.tfov=FOV0;ficha.classList.remove("abierta");fcu.querySelectorAll("video").forEach(x=>x.pause())}
+document.getElementById("cerrar").onclick=cerrar;
+/* ---------- colección ---------- */
+const col=document.getElementById("col"),fila=document.getElementById("fila"),plegar=document.getElementById("plegar");
+for(const c in PIEZAS){const b=document.createElement("button");b.className="tarj";b.dataset.c=c;
+  b.innerHTML=`<img src="${PIEZAS[c].img}" alt="" loading="lazy"><b>${c}</b><em>${PIEZAS[c].n}</em>`;
+  b.onclick=()=>abrir(PUNTOS.find(P=>P.id===PIEZAS[c].m),true);fila.appendChild(b);}
+plegar.onclick=()=>{const o=col.classList.toggle("oculta");plegar.textContent=o?"Ver colección":"Ocultar"};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{cerrar();const k=b.dataset.ir;
+  if(k==="inicio"){e.tz=ZINI;e.base=0;e.tpitch=0}
+  if(k==="arte"){e.tz=ZINI;e.tfov=22;e.base=-0.5;e.tpitch=0.1}
+  if(k==="tele"){e.tz=ZINI;e.tfov=22;e.base=-0.5;e.tpitch=-0.06}
+});
+/* ---------- pista ---------- */
+const pi=document.getElementById("pista");pi.textContent=tactil?"Arrastra para mirar · pellizca para acercar · toca un punto":"Mueve el ratón para mirar · rueda para acercar · pincha un punto";
+let pt=0;function pista(){if(pt)return;pt=setTimeout(()=>pi.style.opacity=0,2500)}
+setTimeout(()=>pi.style.opacity=0,14000);
+/* ---------- bucle ---------- */
+function paso(){
+  e.tyaw=e.base+(tactil||arr?0:-e.mx*0.22);
+  if(!arr&&!tactil){e.tpitch+=((-e.my*0.05)-e.tpitch)*0.02;e.tx=XCAM+e.mx*0.10*(e.tfov/FOV0)}
+  sujetar();
+  const [i,d]=LIBRE?[3,3]:limites(e.tfov,e.tz);e.base=Math.min(i+0.2,Math.max(-d-0.2,e.base));
+  const k=0.07;e.z+=(e.tz-e.z)*k;e.x+=(e.tx-e.x)*k;e.yaw+=(e.tyaw-e.yaw)*k;e.pitch+=(e.tpitch-e.pitch)*k;e.fov+=(e.tfov-e.fov)*k;
+  if(Math.abs(cam.fov-e.fov)>0.001){cam.fov=e.fov;cam.updateProjectionMatrix()}
+  cam.position.set(e.x,0,e.z);cam.rotation.set(e.pitch,e.yaw,0,"YXZ");cam.updateMatrixWorld();
+  colocar();pintar();
+}
+addEventListener("resize",()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight)});
+r.setAnimationLoop(paso);
+/* ---------- espera ---------- */
+const esp=document.getElementById("espera"),barra=document.querySelector("#barra i");
+let falso=0;const tic=setInterval(()=>{falso=Math.min(92,falso+ (92-falso)*0.06);barra.style.width=falso+"%"},200);
+let malla=null;
+montar().then(m=>{malla=m;pintar();clearInterval(tic);barra.style.width="100%";setTimeout(()=>{esp.style.opacity=0;setTimeout(()=>esp.remove(),900)},400)})
+ .catch(err=>{clearInterval(tic);document.getElementById("estado").textContent="No se ha podido cargar la tienda en este navegador";console.error(err)});
+window.__uj={r,e,cam,PUNTOS,THREE,scene};
+</script>
+</body>
+</html>
